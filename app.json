@@ -1,0 +1,83 @@
+{
+  "expo": {
+    "name": "Watch Master",
+    "slug": "app-relogio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.watchmaster.mobile",
+      "infoPlist": {
+        "CFBundleDisplayName": "Watch Master",
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "O Watch Master usa a galeria apenas quando você escolhe uma foto para o perfil, um relógio, a lista de desejos ou uma publicação.",
+        "NSPhotoLibraryAddUsageDescription": "O Watch Master pode salvar arquivos que você decidir compartilhar, como o PDF da coleção."
+      }
+    },
+    "android": {
+      "package": "com.tiagoadc.apprelogio",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0D2818"
+      },
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "app-relogio"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "app-relogio",
+    "plugins": [
+      "expo-web-browser",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Watch Master usa a galeria apenas quando você escolhe uma foto para o perfil, um relógio, a lista de desejos ou uma publicação.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#A88B4A"
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0D2818"
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "69b2151a-6b52-4a14-9c91-052bdeb10843"
+      }
+    },
+    "owner": "brunovas"
+  }
+}

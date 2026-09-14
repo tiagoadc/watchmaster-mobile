@@ -1,0 +1,47 @@
+{
+  "_comentario": "Config de EXEMPLO para fallback da allowlist de RSS. Nenhum domínio aqui foi validado juridicamente para republicação. Substitua pelos domínios reais aprovados pelo time editorial/jurídico antes de usar em produção. Use nomes/URLs fictícios até essa validação ser concluída.",
+  "_versao": "1.0.0",
+  "fontes": [
+    {
+      "sourceId": "exemplo-noticias-relogios",
+      "sourceName": "Exemplo Notícias de Relógios",
+      "feedUrl": "https://exemplo-noticias-relogios.invalid/rss.xml",
+      "domain": "exemplo-noticias-relogios.invalid",
+      "license": "uso-com-atribuicao",
+      "allowedToRepublish": true,
+      "attributionRequired": true,
+      "trustScore": 0.8,
+      "category": "generalista",
+      "active": true
+    },
+    {
+      "sourceId": "exemplo-blog-colecionistas",
+      "sourceName": "Exemplo Blog de Colecionistas",
+      "feedUrl": "https://exemplo-blog-colecionistas.invalid/feed",
+      "domain": "exemplo-blog-colecionistas.invalid",
+      "license": "somente-referencia-sem-republicacao",
+      "allowedToRepublish": false,
+      "attributionRequired": true,
+      "trustScore": 0.55,
+      "category": "opiniao",
+      "active": true
+    },
+    {
+      "sourceId": "exemplo-imprensa-marca",
+      "sourceName": "Exemplo Sala de Imprensa de Marca",
+      "feedUrl": "https://exemplo-imprensa-marca.invalid/press/rss",
+      "domain": "exemplo-imprensa-marca.invalid",
+      "license": "press-release-livre",
+      "allowedToRepublish": true,
+      "attributionRequired": false,
+      "trustScore": 0.9,
+      "category": "lancamento",
+      "active": true
+    }
+  ],
+  "observacoes": [
+    "Este arquivo é usado apenas como fallback quando a consulta ao endpoint Supabase (tabela editorial_rss_allowlist) falhar ou retornar vazio.",
+    "A fonte de verdade recomendada em produção é a tabela editorial_rss_allowlist no Supabase, para permitir curadoria sem redeploy do workflow.",
+    "Campos allowedToRepublish e attributionRequired alimentam diretamente a validação de direitos no workflow (node 'Validar Direitos e Fonte')."
+  ]
+}
