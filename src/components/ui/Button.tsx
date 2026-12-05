@@ -10,7 +10,7 @@ import {
 import { colors, radii } from '../../theme';
 import { typography } from '../../lib/typography';
 
-type ButtonVariant = 'primary' | 'secondary' | 'premium' | 'destructive' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'premium' | 'gold' | 'destructive' | 'ghost';
 
 type ButtonProps = PressableProps & {
   label: string;
@@ -47,6 +47,12 @@ export function Button({
       border: colors.gold,
       text: colors.textOnBrand,
       indicator: colors.gold,
+    },
+    gold: {
+      bg: colors.gold,
+      border: colors.gold,
+      text: colors.primaryDark,
+      indicator: colors.primaryDark,
     },
     destructive: {
       bg: colors.ivoryLight,

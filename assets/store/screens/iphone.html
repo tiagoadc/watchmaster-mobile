@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=393, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Watch Master screens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0D2818;
+      --primary-dark: #071A10;
+      --gold: #A88B4A;
+      --gold-light: #C5A967;
+      --gold-dark: #80672F;
+      --ivory: #E8DCC4;
+      --ivory-light: #F5F0E7;
+      --text: #121212;
+      --muted: #5C584E;
+      --placeholder: #8A8478;
+      --border: rgba(13,40,24,0.15);
+      --border-dark: rgba(168,139,74,0.25);
+      --danger: #8B3A32;
+      --w: 393px;
+      --h: 852px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: var(--w);
+      height: var(--h);
+      overflow: hidden;
+      background: #000;
+      font-family: Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .phone {
+      width: var(--w);
+      height: var(--h);
+      position: relative;
+      overflow: hidden;
+      background: var(--ivory-light);
+    }
+    .screen { display: none; width: 100%; height: 100%; position: relative; }
+    .screen.on { display: block; }
+    .status {
+      position: absolute; top: 0; left: 0; right: 0; height: 54px; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 28px 0;
+      pointer-events: none;
+    }
+    .status.light { color: #F5F0E7; }
+    .status.dark { color: #121212; }
+    .status .time { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; }
+    .status .right { display: flex; gap: 6px; align-items: center; }
+    .island {
+      position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+      width: 126px; height: 37px; background: #000; border-radius: 20px; z-index: 50;
+    }
+    .home-ind {
+      position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+      width: 134px; height: 5px; background: #121212; border-radius: 3px; z-index: 50; opacity: 0.28;
+    }
+    .home-ind.light { background: #F5F0E7; opacity: 0.45; }
+
+    .tabbar {
+      position: absolute; left: 24px; right: 24px; bottom: 44px; height: 56px; z-index: 30;
+      background: var(--primary); border: 1px solid var(--border-dark); border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-around; padding: 0 8px;
+    }
+    .tab { width: 52px; height: 44px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .tab svg { stroke: #E8DCC4; }
+    .tab.active svg { stroke: var(--gold); }
+    .tab.active::before {
+      content: ""; position: absolute; left: 4px; width: 2px; height: 18px;
+      background: var(--gold); border-radius: 1px;
+    }
+
+    .scroll {
+      position: absolute; inset: 0;
+      overflow: hidden;
+      padding: 62px 16px 120px;
+    }
+    .caption { font-size: 12px; line-height: 16px; color: var(--muted); letter-spacing: 0.2px; }
+    .screen-title {
+      font-family: Cinzel, serif; font-weight: 600; font-size: 26px; line-height: 32px;
+      letter-spacing: 1.4px; color: var(--primary);
+    }
+    .section-title {
+      font-family: Cinzel, serif; font-weight: 600; font-size: 18px; line-height: 24px;
+      letter-spacing: 1.1px; color: var(--primary);
+    }
+    .body { font-size: 14px; line-height: 20px; color: var(--text); }
+    .body-m { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); }
+    .label { font-size: 11px; line-height: 15px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); }
+    .card {
+      background: var(--ivory-light); border: 1px solid var(--border); border-radius: 8px; padding: 16px;
+      box-shadow: 0 4px 10px rgba(13,40,24,0.06);
+    }
+    .row { display: flex; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--ivory-light); display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .badge {
+      position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 8px; background: var(--gold); color: var(--primary); font-size: 9px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chip {
+      display: flex; align-items: center; gap: 6px; border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 4px; font-size: 12px;
+    }
+    .fav {
+      width: 160px; height: 200px; overflow: hidden; border: 1px solid var(--border);
+      background: var(--primary); position: relative; flex-shrink: 0;
+    }
+    .fav img { width: 100%; height: 100%; object-fit: contain; background: #0D2818; }
+    .fav-meta {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 10px;
+      background: rgba(7,26,16,0.72);
+    }
+    .watch-brand { font-size: 11px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ivory-light); }
+    .add-card {
+      width: 160px; height: 200px; border: 1px dashed var(--border); background: var(--ivory-light);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .hscroll { display: flex; gap: 12px; overflow: hidden; margin: 0 -16px; padding: 0 16px; }
+
+    /* LOGIN */
+    #login { background: var(--ivory-light); }
+    .login-header {
+      height: 289px; background: #0D2818 center/cover no-repeat;
+      background-image: linear-gradient(rgba(7,26,16,0.28), rgba(13,40,24,0.88)), url("media/login-header.jpg");
+      display: flex; flex-direction: column; align-items: center; padding-top: 72px;
+    }
+    .login-header img.mark { width: 72px; height: 72px; object-fit: contain; }
+    .wordmark {
+      font-family: Cinzel, serif; font-weight: 700; font-size: 26px; letter-spacing: 6px;
+      color: var(--gold); margin-top: 10px;
+    }
+    .est-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .gold-rule { width: 36px; height: 1px; background: var(--gold); }
+    .est, .motto {
+      font-size: 12px; letter-spacing: 3.2px; text-transform: uppercase; color: var(--ivory);
+    }
+    .motto { letter-spacing: 2.6px; margin-top: 10px; }
+    .sheet {
+      margin-top: -36px; height: calc(var(--h) - 253px);
+      border-radius: 36px 36px 0 0; overflow: hidden; position: relative;
+      background: var(--ivory-light);
+    }
+    .sheet::before {
+      content: ""; position: absolute; inset: 0;
+      background: url("media/login-sheet.jpg") center/cover;
+      opacity: 0.22;
+    }
+    .sheet-inner { position: relative; padding: 32px 28px 28px; }
+    .login-title {
+      font-family: Cinzel, serif; font-weight: 600; font-size: 28px; line-height: 34px;
+      color: var(--primary); text-align: center;
+    }
+    .login-sub { font-size: 14px; color: var(--muted); text-align: center; margin-top: 8px; margin-bottom: 26px; }
+    .field {
+      min-height: 54px; border-radius: 27px; border: 1px solid rgba(13,40,24,0.14);
+      background: #FFFcf6; padding: 0 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+    }
+    .field-div { width: 1px; height: 22px; background: rgba(13,40,24,0.16); }
+    .field span { font-size: 14px; color: var(--placeholder); }
+    .forgot { text-align: right; font-size: 14px; font-weight: 500; color: var(--primary); text-decoration: underline; margin: 2px 0 22px; }
+    .submit {
+      min-height: 54px; border-radius: 27px; background: #0D2818; color: #F5F0E7;
+      font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+    }
+    .signup { text-align: center; margin-top: 28px; font-size: 14px; color: var(--muted); }
+    .signup b { color: var(--primary); font-weight: 500; text-decoration: underline; }
+    .footer-mark { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 28px; }
+    .footer-rule { width: 52px; height: 1px; background: var(--gold); opacity: 0.7; }
+    .footer-fox { width: 22px; height: 22px; object-fit: contain; filter: sepia(1) saturate(3) hue-rotate(5deg) brightness(0.9); }
+
+    /* PROFILE */
+    .username-title {
+      font-family: Cinzel, serif; font-weight: 600; font-size: 18px; letter-spacing: 0.4px; color: var(--text);
+    }
+    .avatar {
+      width: 86px; height: 86px; border-radius: 43px; overflow: hidden;
+      border: 1px solid var(--gold); position: relative; flex-shrink: 0;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .cam {
+      position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; border-radius: 12px;
+      background: var(--primary); border: 2px solid var(--ivory-light);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stat { text-align: center; min-width: 64px; }
+    .stat b { display: block; font-size: 18px; line-height: 22px; font-weight: 500; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .action-btn {
+      flex: 1; height: 34px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--ivory); display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 500;
+    }
+    .action-icon {
+      width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--ivory); display: flex; align-items: center; justify-content: center;
+    }
+    .grid-tab { margin-top: 16px; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: center; }
+    .grid { display: flex; flex-wrap: wrap; margin: 0 -16px; }
+    .cell { width: 131px; height: 131px; padding: 1px; }
+    .cell img { width: 100%; height: 100%; object-fit: cover; background: var(--ivory); }
+
+    /* FEED */
+    .post {
+      background: var(--ivory-light); border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; margin-bottom: 16px; box-shadow: 0 4px 10px rgba(13,40,24,0.06);
+    }
+    .post img.cover { width: 100%; height: 188px; object-fit: cover; display: block; }
+    .post-body { padding: 12px 16px 8px; }
+    .fab {
+      position: absolute; right: 20px; bottom: 112px; width: 56px; height: 56px; border-radius: 28px;
+      background: var(--gold); display: flex; align-items: center; justify-content: center; z-index: 25;
+      box-shadow: 0 8px 18px rgba(13,40,24,0.28);
+    }
+    .post-actions { display: flex; border-top: 1px solid var(--border); padding: 0 8px; }
+    .post-actions span { display: flex; align-items: center; gap: 8px; padding: 12px; font-size: 13px; color: var(--muted); }
+
+    /* COLLECTION */
+    .mini {
+      flex: 1; background: var(--ivory-light); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .search {
+      flex: 1; display: flex; align-items: center; gap: 8px; background: var(--ivory-light);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      font-size: 14px; color: #8E8E93;
+    }
+    .wcard {
+      aspect-ratio: 1; overflow: hidden; border: 1px solid var(--border); background: var(--primary); position: relative;
+    }
+    .wcard img { width: 100%; height: 100%; object-fit: contain; }
+    .wcard-meta {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 10px;
+      background: rgba(7,26,16,0.78);
+    }
+    .add-gold {
+      background: var(--gold); padding: 10px 16px; border-radius: 12px; color: #F5F0E7;
+      font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 4px;
+    }
+    .pdf-btn {
+      border: 1px solid var(--border); background: var(--ivory); padding: 10px 12px; border-radius: 12px;
+      color: var(--gold); font-weight: 600; font-size: 12px; display: flex; align-items: center; gap: 4px;
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-watch" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="#0D2818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="#0D2818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="#A88B4A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="#5C584E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="#A88B4A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="#F5F0E7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="#A88B4A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 16v4h14v-4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="#0D2818" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="#5C584E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="#5C584E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="#A88B4A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="#5C584E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="#0D2818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="#0D2818" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-8 10-4.5-2.5-8-5-8-10V6l8-3 8 3Z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="#8B3A32" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><rect x="1" y="14" width="3" height="7" rx="0.5" fill="currentColor"/><rect x="6" y="10" width="3" height="11" rx="0.5" fill="currentColor"/><rect x="11" y="6" width="3" height="15" rx="0.5" fill="currentColor"/><rect x="16" y="2" width="3" height="19" rx="0.5" fill="currentColor" opacity=".35"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></symbol>
+    <symbol id="i-batt" viewBox="0 0 24 24"><rect x="1" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="9" width="13" height="6" rx="1" fill="currentColor"/><rect x="20" y="10" width="2.4" height="4" rx="0.6" fill="currentColor"/></symbol>
+  </svg>
+
+  <div class="phone">
+    <!-- LOGIN -->
+    <section id="login" class="screen">
+      <div class="login-header">
+        <img class="mark" src="media/mark.png" alt="" />
+        <div class="wordmark">WATCH MASTER</div>
+        <div class="est-row">
+          <div class="gold-rule"></div>
+          <div class="est">EST. 2026</div>
+          <div class="gold-rule"></div>
+        </div>
+        <div class="motto">PRECISION. TIME. EXCELLENCE.</div>
+      </div>
+      <div class="sheet">
+        <div class="sheet-inner">
+          <div class="login-title">Bem-vindo de volta!</div>
+          <div class="login-sub">Acesse sua conta para continuar</div>
+          <div class="field">
+            <svg width="18" height="18" style="color:#0D2818"><use href="#i-mail"/></svg>
+            <div class="field-div"></div>
+            <span>Digite seu e-mail</span>
+          </div>
+          <div class="field">
+            <svg width="18" height="18" style="color:#0D2818"><use href="#i-lock"/></svg>
+            <div class="field-div"></div>
+            <span style="flex:1">Digite sua senha</span>
+            <svg width="18" height="18" style="color:#5C584E"><use href="#i-eye"/></svg>
+          </div>
+          <div class="forgot">Esqueceu sua senha?</div>
+          <div class="submit">Entrar</div>
+          <div class="signup">Ainda não possui uma conta? <b>Criar conta</b></div>
+          <div class="footer-mark">
+            <div class="footer-rule"></div>
+            <img class="footer-fox" src="media/mark.png" alt="" />
+            <div class="footer-rule"></div>
+          </div>
+        </div>
+      </div>
+      <div class="status light"><span class="time">9:41</span><span class="right">
+        <svg width="16" height="12"><use href="#i-signal"/></svg>
+        <svg width="16" height="12"><use href="#i-wifi"/></svg>
+        <svg width="24" height="12"><use href="#i-batt"/></svg>
+      </span></div>
+      <div class="island"></div>
+      <div class="home-ind light"></div>
+    </section>
+
+    <!-- HOME -->
+    <section id="home" class="screen">
+      <div class="scroll">
+        <div class="row" style="justify-content:space-between;margin-bottom:22px">
+          <div>
+            <div class="caption">Visão geral da sua operação</div>
+            <div class="screen-title">Lucas Mendes</div>
+          </div>
+          <div class="row" style="gap:8px">
+            <div class="icon-btn"><svg width="18" height="18"><use href="#i-chat"/></svg><div class="badge">2</div></div>
+            <div class="icon-btn"><svg width="18" height="18"><use href="#i-bell"/></svg><div class="badge">3</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label" style="margin-bottom:8px">Valor da coleção</div>
+          <div class="screen-title" style="color:#121212;margin-bottom:16px">R$ 176.400,00</div>
+          <div class="row" style="gap:8px">
+            <div class="chip">
+              <svg width="13" height="13" stroke="#A88B4A"><use href="#i-watch"/></svg>
+              <span>3 peças</span>
+            </div>
+            <div class="chip" style="color:#0D2818">Coleção Bronze</div>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;margin:28px 0 12px">
+          <div class="section-title">Seus favoritos</div>
+          <div class="caption" style="color:#80672F">Ver todos</div>
+        </div>
+        <div class="hscroll">
+          <div class="fav">
+            <img src="media/watch-green-gold.jpg" alt="" />
+            <div class="fav-meta"><div class="watch-brand">Rolex</div><div class="caption" style="color:#E8DCC4">Datejust 36</div></div>
+          </div>
+          <div class="fav">
+            <img src="media/watch-steel-black.jpg" alt="" />
+            <div class="fav-meta"><div class="watch-brand">Omega</div><div class="caption" style="color:#E8DCC4">Seamaster 300</div></div>
+          </div>
+          <div class="add-card">
+            <svg width="18" height="18" stroke="#A88B4A"><use href="#i-plus"/></svg>
+            <div class="caption" style="margin-top:10px">Adicionar peça</div>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin:28px 0 12px">Confraria</div>
+        <div class="card">
+          <div class="row">
+            <div style="width:40px;height:40px;border:1px solid var(--border-dark);display:flex;align-items:center;justify-content:center;margin-right:12px">
+              <svg width="18" height="18"><use href="#i-cal"/></svg>
+            </div>
+            <div style="flex:1">
+              <div class="body-m">Encontro da Confraria</div>
+              <div class="caption" style="margin-top:4px">sáb., 22 de nov. · São Paulo</div>
+            </div>
+            <svg width="18" height="18"><use href="#i-chev"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="status dark"><span class="time">9:41</span><span class="right">
+        <svg width="16" height="12"><use href="#i-signal"/></svg>
+        <svg width="16" height="12"><use href="#i-wifi"/></svg>
+        <svg width="24" height="12"><use href="#i-batt"/></svg>
+      </span></div>
+      <div class="island"></div>
+      <nav class="tabbar">
+        <div class="tab active"><svg width="20" height="20"><use href="#i-home"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-watch"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-news"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-user"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-more"/></svg></div>
+      </nav>
+      <div class="home-ind"></div>
+    </section>
+
+    <!-- COLLECTION -->
+    <section id="collection" class="screen">
+      <div class="scroll">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+          <div style="flex:1;padding-right:12px">
+            <div class="screen-title">Minha Coleção</div>
+            <div class="caption" style="margin-top:4px;font-size:14px;line-height:20px">3 peças · Rolex é a sua favorita</div>
+          </div>
+          <div class="row" style="gap:8px">
+            <div class="pdf-btn"><svg width="16" height="16"><use href="#i-down"/></svg>PDF</div>
+            <div class="add-gold"><svg width="18" height="18" stroke="#F5F0E7"><use href="#i-plus"/></svg>Add</div>
+          </div>
+        </div>
+        <div class="row" style="gap:8px;margin-bottom:20px">
+          <div class="mini">
+            <div class="row" style="gap:4px;margin-bottom:4px">
+              <svg width="12" height="12" stroke="#5C584E"><use href="#i-watch"/></svg>
+              <span class="caption">Peças</span>
+            </div>
+            <div style="font-size:18px;font-weight:700;color:var(--primary)">3</div>
+          </div>
+          <div class="mini">
+            <div class="caption" style="margin-bottom:4px">Valor total</div>
+            <div style="font-size:14px;font-weight:700;color:var(--gold)">R$ 176.400,00</div>
+          </div>
+          <div class="mini">
+            <div class="row" style="gap:4px;margin-bottom:4px">
+              <svg width="12" height="12"><use href="#i-trend"/></svg>
+              <span class="caption">Top marca</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:var(--primary)">Rolex</div>
+          </div>
+        </div>
+        <div class="row" style="gap:8px;margin-bottom:20px">
+          <div class="search"><svg width="16" height="16"><use href="#i-search"/></svg>Buscar marca ou modelo...</div>
+          <div class="mini" style="flex:0 0 auto;padding:12px 12px;display:flex;align-items:center">
+            <span class="caption">Recentes</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="width:117px">
+            <div class="wcard">
+              <img src="media/watch-green-gold.jpg" alt="" />
+              <div class="wcard-meta">
+                <div class="watch-brand" style="font-size:10px">Rolex</div>
+                <div class="caption" style="color:#E8DCC4;font-size:11px">Datejust 36</div>
+                <div style="color:var(--gold);font-size:12px;font-weight:600;margin-top:4px">R$ 95.000,00</div>
+              </div>
+            </div>
+          </div>
+          <div style="width:117px">
+            <div class="wcard">
+              <img src="media/watch-steel-black.jpg" alt="" />
+              <div class="wcard-meta">
+                <div class="watch-brand" style="font-size:10px">Omega</div>
+                <div class="caption" style="color:#E8DCC4;font-size:11px">Seamaster 300</div>
+                <div style="color:var(--gold);font-size:12px;font-weight:600;margin-top:4px">R$ 48.500,00</div>
+              </div>
+            </div>
+          </div>
+          <div style="width:117px">
+            <div class="wcard">
+              <img src="media/watch-gold-ivory.jpg" alt="" />
+              <div class="wcard-meta">
+                <div class="watch-brand" style="font-size:10px">Tudor</div>
+                <div class="caption" style="color:#E8DCC4;font-size:11px">Black Bay 58</div>
+                <div style="color:var(--gold);font-size:12px;font-weight:600;margin-top:4px">R$ 32.900,00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="status dark"><span class="time">9:41</span><span class="right">
+        <svg width="16" height="12"><use href="#i-signal"/></svg>
+        <svg width="16" height="12"><use href="#i-wifi"/></svg>
+        <svg width="24" height="12"><use href="#i-batt"/></svg>
+      </span></div>
+      <div class="island"></div>
+      <nav class="tabbar">
+        <div class="tab"><svg width="20" height="20"><use href="#i-home"/></svg></div>
+        <div class="tab active"><svg width="20" height="20"><use href="#i-watch"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-news"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-user"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-more"/></svg></div>
+      </nav>
+      <div class="home-ind"></div>
+    </section>
+
+    <!-- FEED -->
+    <section id="feed" class="screen">
+      <div class="scroll">
+        <div class="row" style="justify-content:space-between;margin-bottom:20px">
+          <div>
+            <div class="screen-title">Feed</div>
+            <div class="caption" style="margin-top:4px">Notícias e histórias da comunidade</div>
+          </div>
+          <div class="row" style="gap:8px">
+            <div class="icon-btn"><svg width="18" height="18"><use href="#i-chat"/></svg></div>
+            <div class="icon-btn"><svg width="18" height="18"><use href="#i-bell"/></svg></div>
+          </div>
+        </div>
+
+        <article class="post">
+          <img class="cover" src="media/feed-cover-atelier.jpg" alt="" />
+          <div class="post-body">
+            <div class="label" style="color:var(--gold-dark);margin-bottom:8px">EDITORIAL  ·  há 2 h</div>
+            <div class="section-title" style="font-size:16px;line-height:22px;margin-bottom:8px">O verde que virou código de status</div>
+            <div class="body" style="color:var(--muted)">Como o mostrador verde deixou de ser detalhe e passou a marcar coleções inteiras.</div>
+            <div class="row" style="margin-top:12px;color:var(--gold);font-size:12px;font-weight:500">Ler matéria <svg width="14" height="14" stroke="#A88B4A"><use href="#i-chev"/></svg></div>
+          </div>
+          <div class="post-actions">
+            <span><svg width="17" height="17" stroke="#A88B4A" fill="#A88B4A"><use href="#i-heart"/></svg> 48</span>
+            <span><svg width="17" height="17"><use href="#i-msg"/></svg> 12</span>
+          </div>
+        </article>
+
+        <article class="post">
+          <img class="cover" src="media/login-header.jpg" alt="" />
+          <div class="post-body">
+            <div class="label" style="color:var(--gold-dark);margin-bottom:8px">EDITORIAL  ·  ontem</div>
+            <div class="section-title" style="font-size:16px;line-height:22px;margin-bottom:8px">Como organizar a coleção em 2026</div>
+            <div class="body" style="color:var(--muted)">Fotos, garantia e valor: o ritual de quem trata cada peça como história.</div>
+            <div class="row" style="margin-top:12px;color:var(--gold);font-size:12px;font-weight:500">Ler matéria <svg width="14" height="14" stroke="#A88B4A"><use href="#i-chev"/></svg></div>
+          </div>
+          <div class="post-actions">
+            <span><svg width="17" height="17" stroke="#5C584E"><use href="#i-heart"/></svg> 31</span>
+            <span><svg width="17" height="17"><use href="#i-msg"/></svg> 7</span>
+          </div>
+        </article>
+      </div>
+      <div class="fab"><svg width="25" height="25" stroke="#F5F0E7"><use href="#i-plus"/></svg></div>
+      <div class="status dark"><span class="time">9:41</span><span class="right">
+        <svg width="16" height="12"><use href="#i-signal"/></svg>
+        <svg width="16" height="12"><use href="#i-wifi"/></svg>
+        <svg width="24" height="12"><use href="#i-batt"/></svg>
+      </span></div>
+      <div class="island"></div>
+      <nav class="tabbar">
+        <div class="tab"><svg width="20" height="20"><use href="#i-home"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-watch"/></svg></div>
+        <div class="tab active"><svg width="20" height="20"><use href="#i-news"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-user"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-more"/></svg></div>
+      </nav>
+      <div class="home-ind"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="screen">
+      <div class="scroll" style="padding-left:16px;padding-right:16px">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <div class="username-title">lucas.mendes</div>
+          <div class="row" style="gap:8px">
+            <div class="icon-btn"><svg width="18" height="18"><use href="#i-chat"/></svg></div>
+            <div class="icon-btn"><svg width="18" height="18"><use href="#i-bell"/></svg></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="avatar" style="margin-right:18px">
+            <img src="media/avatar-collector.jpg" alt="" />
+            <div class="cam"><svg width="12" height="12"><use href="#i-cam"/></svg></div>
+          </div>
+          <div class="row" style="flex:1;justify-content:space-around">
+            <div class="stat"><b>3</b><span>Relógios</span></div>
+            <div class="stat"><b>12</b><span>Amigos</span></div>
+            <div class="stat"><b>Sim</b><span>Público</span></div>
+          </div>
+        </div>
+        <div style="padding-top:12px">
+          <div class="body-m" style="font-size:14px">Lucas Mendes</div>
+          <div class="caption" style="margin-top:3px">Membro Premium  ·  Perfil público</div>
+          <div class="caption" style="margin-top:2px;color:var(--placeholder)">lucas@watchmaster.app</div>
+        </div>
+        <div class="row" style="gap:8px;padding-top:14px">
+          <div class="action-btn">Editar perfil</div>
+          <div class="action-btn">Coleção</div>
+          <div class="action-icon"><svg width="16" height="16"><use href="#i-crown"/></svg></div>
+        </div>
+        <div class="grid-tab"><svg width="16" height="16"><use href="#i-grid"/></svg></div>
+        <div class="grid">
+          <div class="cell"><img src="media/watch-green-gold.jpg" alt="" /></div>
+          <div class="cell"><img src="media/watch-steel-black.jpg" alt="" /></div>
+          <div class="cell"><img src="media/watch-gold-ivory.jpg" alt="" /></div>
+        </div>
+        <div style="margin-top:16px">
+          <div class="row" style="gap:10px;padding:12px 0;border-bottom:1px solid var(--border)">
+            <svg width="16" height="16"><use href="#i-crown"/></svg>
+            <div class="body" style="flex:1">Assinatura Premium</div>
+            <div class="caption">até 16/11/2027</div>
+          </div>
+          <div class="row" style="gap:10px;padding:12px 0;border-bottom:1px solid var(--border)">
+            <svg width="16" height="16"><use href="#i-file"/></svg>
+            <div class="body" style="flex:1">Manuais digitais</div>
+          </div>
+          <div class="row" style="gap:10px;padding:12px 0;border-bottom:1px solid var(--border)">
+            <svg width="16" height="16"><use href="#i-shield"/></svg>
+            <div class="body" style="flex:1">Privacidade e dados</div>
+          </div>
+        </div>
+      </div>
+      <div class="status dark"><span class="time">9:41</span><span class="right">
+        <svg width="16" height="12"><use href="#i-signal"/></svg>
+        <svg width="16" height="12"><use href="#i-wifi"/></svg>
+        <svg width="24" height="12"><use href="#i-batt"/></svg>
+      </span></div>
+      <div class="island"></div>
+      <nav class="tabbar">
+        <div class="tab"><svg width="20" height="20"><use href="#i-home"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-watch"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-news"/></svg></div>
+        <div class="tab active"><svg width="20" height="20"><use href="#i-user"/></svg></div>
+        <div class="tab"><svg width="20" height="20"><use href="#i-more"/></svg></div>
+      </nav>
+      <div class="home-ind"></div>
+    </section>
+  </div>
+
+  <script>
+    const map = { login: 'login', home: 'home', profile: 'profile', feed: 'feed', collection: 'collection' };
+    const key = new URLSearchParams(location.search).get('s') || 'login';
+    const id = map[key] || 'login';
+    document.getElementById(id).classList.add('on');
+  </script>
+</body>
+</html>

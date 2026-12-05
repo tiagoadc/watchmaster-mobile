@@ -19,6 +19,7 @@ type TextFieldProps = TextInputProps & {
   hint?: string;
   error?: string;
   state?: FieldState;
+  tone?: 'light' | 'dark';
   containerStyle?: StyleProp<ViewStyle>;
   password?: boolean;
   left?: React.ReactNode;
@@ -29,6 +30,7 @@ export function TextField({
   hint,
   error,
   state = 'default',
+  tone = 'light',
   containerStyle,
   password,
   left,
@@ -37,19 +39,25 @@ export function TextField({
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
+  const dark = tone === 'dark';
   const resolvedState: FieldState = error ? 'error' : state;
   const borderColor =
     resolvedState === 'error'
       ? colors.danger
       : resolvedState === 'success'
-        ? colors.primary
+        ? colors.gold
         : focused
-          ? colors.gold
-          : colors.borderLight;
+          ? colors.goldLight
+          : dark
+            ? colors.borderDark
+            : colors.borderLight;
+  const labelColor = dark ? colors.goldLight : colors.textMuted;
+  const valueColor = dark ? colors.ivoryLight : colors.text;
+  const iconColor = dark ? colors.ivory : colors.textMuted;
 
   return (
     <View style={[{ marginBottom: 16 }, containerStyle]}>
-      <Text style={[typography.label, { color: colors.textMuted, marginBottom: 8 }]}>
+      <Text style={[typography.label, { color: labelColor, marginBottom: 8 }]}>
         {label}
       </Text>
       <View
@@ -70,7 +78,7 @@ export function TextField({
           {...props}
           editable={editable}
           secureTextEntry={password ? !visible : props.secureTextEntry}
-          placeholderTextColor={colors.placeholder}
+          placeholderTextColor={dark ? 'rgba(232,220,196,0.45)' : colors.placeholder}
           onFocus={(event) => {
             setFocused(true);
             props.onFocus?.(event);
@@ -79,10 +87,11 @@ export function TextField({
             setFocused(false);
             props.onBlur?.(event);
           }}
+          keyboardAppearance={dark ? 'dark' : 'light'}
           style={[
             {
               flex: 1,
-              color: colors.text,
+              color: valueColor,
               fontFamily: typography.body.fontFamily,
               fontSize: 14,
               paddingVertical: 12,
@@ -93,9 +102,9 @@ export function TextField({
         {password ? (
           <TouchableOpacity onPress={() => setVisible((value) => !value)} hitSlop={10}>
             {visible ? (
-              <EyeOff size={18} color={colors.textMuted} strokeWidth={1.6} />
+              <EyeOff size={18} color={iconColor} strokeWidth={1.6} />
             ) : (
-              <Eye size={18} color={colors.textMuted} strokeWidth={1.6} />
+              <Eye size={18} color={iconColor} strokeWidth={1.6} />
             )}
           </TouchableOpacity>
         ) : null}

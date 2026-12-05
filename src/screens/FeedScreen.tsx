@@ -149,7 +149,7 @@ export function FeedScreen({ navigation }: { navigation: any }) {
         ListFooterComponent={
           isFetchingNextPage ? (
             <ActivityIndicator color="#A88B4A" style={{ marginVertical: 18 }} />
-          ) : null
+          ) : undefined
         }
       />
 

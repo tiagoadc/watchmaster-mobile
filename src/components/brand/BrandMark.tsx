@@ -38,7 +38,7 @@ export function BrandMark({
       />
       {showWordmark && variant !== 'compact' ? (
         <>
-          <Text style={[typography.brand, { color: titleColor, marginTop: 14 }]}>
+          <Text style={[typography.brand, { color: titleColor, marginTop: 8, fontSize: 18 }]}>
             {brand.name}
           </Text>
           {established ? (
@@ -48,7 +48,7 @@ export function BrandMark({
                 {
                   color: metaColor,
                   letterSpacing: 3,
-                  marginTop: 6,
+                  marginTop: 4,
                   textTransform: 'uppercase',
                 },
               ]}

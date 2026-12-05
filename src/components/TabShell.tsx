@@ -9,7 +9,7 @@ interface TabShellProps {
 export function TabShell({ children }: TabShellProps) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.bg} />
+      <StatusBar barStyle="dark-content" />
       <View style={{ flex: 1 }}>{children}</View>
     </View>
   );

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Alert,
+  Modal,
   ScrollView,
   Text,
   TextInput,
@@ -17,13 +18,16 @@ import {
 import { ScreenLayout } from '../components/ScreenLayout';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../contexts/AuthContext';
+import { useSubscription } from '../hooks/useSubscription';
 import {
+  LEGAL_UPDATED_AT,
   PERMISSION_ITEMS,
   PRIVACY_SECTIONS,
   SUPPORT_EMAIL,
   TERMS_SECTIONS,
   type LegalTopic,
 } from '../lib/legalContent';
+import { openLegalDocument } from '../lib/openLegalDocument';
 import { colors } from '../theme';
 import { typography } from '../lib/typography';
 import { getAuthErrorMessage } from '../lib/authErrors';
@@ -37,44 +41,47 @@ export function LegalScreen({
 }) {
   const topic = route?.params?.topic ?? 'hub';
   const { isAuthenticated, deleteAccount } = useAuth();
+  const { hasPaidSubscription, premiumEnabled } = useSubscription();
+  const [deleteOpen, setDeleteOpen] = useState(topic === 'delete');
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
 
-  const open = (next: LegalTopic) => navigation.push('Legal', { topic: next });
+  const openDelete = () => {
+    setConfirmText('');
+    setDeleteOpen(true);
+  };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (confirmText.trim().toUpperCase() !== 'EXCLUIR') {
       Alert.alert('Confirmação', 'Digite EXCLUIR para continuar.');
       return;
     }
-    Alert.alert(
-      'Excluir conta',
-      'Esta ação apaga sua conta, coleção, mensagens e publicações associadas. Não pode ser desfeita.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Excluir definitivamente',
-          style: 'destructive',
-          onPress: async () => {
-            setDeleting(true);
-            try {
-              await deleteAccount();
-            } catch (error) {
-              Alert.alert('Não foi possível excluir', getAuthErrorMessage(error));
-              setDeleting(false);
-            }
-          },
-        },
-      ],
-    );
+
+    setDeleting(true);
+    const hadPremium = hasPaidSubscription;
+    try {
+      await deleteAccount();
+      Alert.alert(
+        'Conta excluída',
+        hadPremium
+          ? 'Sua conta do Watch Master foi excluída e você não está mais autenticado. A assinatura Premium não é cancelada automaticamente. Cancele a renovação nas configurações da Apple ou da Google Play.'
+          : 'Sua conta do Watch Master foi excluída. Você não está mais autenticado.',
+      );
+    } catch (error) {
+      Alert.alert('Não foi possível excluir', getAuthErrorMessage(error));
+      setDeleting(false);
+    }
   };
 
   if (topic === 'privacy' || topic === 'terms') {
-    const title = topic === 'privacy' ? 'Privacidade' : 'Termos de uso';
+    const title = topic === 'privacy' ? 'Política de privacidade' : 'Termos de uso';
     const sections = topic === 'privacy' ? PRIVACY_SECTIONS : TERMS_SECTIONS;
     return (
       <ScreenLayout title={title} showBack showActions={false}>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+          <Text style={[typography.caption, { color: colors.textMuted, marginBottom: 18 }]}>
+            Watch Master · Atualizado em {LEGAL_UPDATED_AT}
+          </Text>
           {sections.map((section) => (
             <View key={section.title} style={{ marginBottom: 22 }}>
               <Text style={[typography.bodyMedium, { color: colors.primary, marginBottom: 8 }]}>
@@ -93,77 +100,39 @@ export function LegalScreen({
     );
   }
 
-  if (topic === 'delete') {
-    return (
-      <ScreenLayout title="Excluir conta" showBack showActions={false}>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
-          <Text style={[typography.body, { color: colors.text, lineHeight: 22 }]}>
-            A exclusão remove o acesso à conta e os dados pessoais associados, inclusive
-            coleção, lista de desejos, mensagens e publicações da comunidade. A assinatura
-            Premium, se houver, precisa ser cancelada na loja (Ajustes &gt; Assinaturas).
-          </Text>
-          {!isAuthenticated ? (
-            <Text style={[typography.body, { color: colors.textMuted, marginTop: 16 }]}>
-              Entre na sua conta para solicitar a exclusão.
-            </Text>
-          ) : (
-            <>
-              <Text style={[typography.caption, { color: colors.textMuted, marginTop: 20 }]}>
-                Digite EXCLUIR para confirmar
-              </Text>
-              <TextInput
-                value={confirmText}
-                onChangeText={setConfirmText}
-                autoCapitalize="characters"
-                placeholder="EXCLUIR"
-                placeholderTextColor={colors.placeholder}
-                style={{
-                  marginTop: 8,
-                  borderWidth: 1,
-                  borderColor: colors.borderLight,
-                  backgroundColor: colors.ivory,
-                  color: colors.text,
-                  paddingHorizontal: 14,
-                  paddingVertical: 12,
-                  marginBottom: 20,
-                }}
-              />
-              <Button
-                label="Excluir minha conta"
-                variant="destructive"
-                loading={deleting}
-                onPress={handleDelete}
-              />
-            </>
-          )}
-        </ScrollView>
-      </ScreenLayout>
-    );
-  }
-
   return (
-    <ScreenLayout title="Privacidade e dados" showBack showActions={false}>
+    <ScreenLayout title="Privacidade" showBack showActions={false}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
         <Text style={[typography.body, { color: colors.textMuted, marginBottom: 18, lineHeight: 20 }]}>
-          Documentos e controles exigidos para o uso do Watch Master.
+          Consulte as políticas do Watch Master ou exclua permanentemente sua conta.
         </Text>
 
         <HubRow
           icon={<Shield size={18} color={colors.primary} />}
           title="Política de privacidade"
-          onPress={() => open('privacy')}
+          subtitle="Como tratamos seus dados"
+          onPress={() => void openLegalDocument('privacy', navigation)}
         />
         <HubRow
           icon={<FileText size={18} color={colors.primary} />}
           title="Termos de uso"
-          onPress={() => open('terms')}
+          subtitle="Regras de uso do Watch Master"
+          onPress={() => void openLegalDocument('terms', navigation)}
         />
         <HubRow
           icon={<Trash2 size={18} color={colors.danger} />}
           title="Excluir conta"
+          subtitle="Remove permanentemente seus dados pessoais"
           danger
-          onPress={() => open('delete')}
+          onPress={openDelete}
         />
+
+        {premiumEnabled ? (
+          <Text style={[typography.caption, { color: colors.textMuted, marginTop: 16, lineHeight: 18 }]}>
+            Se você tiver Premium pela Apple ou Google, cancele a renovação também nas
+            configurações da loja. Excluir a conta não cancela a cobrança.
+          </Text>
+        ) : null}
 
         <Text style={[typography.label, { color: colors.textMuted, marginTop: 28, marginBottom: 12 }]}>
           Permissões
@@ -193,6 +162,88 @@ export function LegalScreen({
           Suporte: {SUPPORT_EMAIL}
         </Text>
       </ScrollView>
+
+      <Modal
+        visible={deleteOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!deleting) setDeleteOpen(false);
+        }}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: colors.overlay,
+            justifyContent: 'center',
+            padding: 24,
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: colors.ivoryLight,
+              borderWidth: 1,
+              borderColor: colors.borderLight,
+              padding: 20,
+            }}
+          >
+            <Text style={[typography.bodyMedium, { color: colors.primary, marginBottom: 8 }]}>
+              Excluir conta permanentemente?
+            </Text>
+            {!isAuthenticated ? (
+              <Text style={[typography.body, { color: colors.textMuted, lineHeight: 22 }]}>
+                Entre na sua conta do Watch Master para solicitar a exclusão.
+              </Text>
+            ) : (
+              <>
+                <Text style={[typography.body, { color: colors.text, lineHeight: 22 }]}>
+                  Esta ação apaga sua conta, coleção, mensagens e publicações associadas e não
+                  pode ser desfeita. Digite EXCLUIR para confirmar.
+                </Text>
+                <TextInput
+                  value={confirmText}
+                  onChangeText={setConfirmText}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  placeholder="EXCLUIR"
+                  placeholderTextColor={colors.placeholder}
+                  editable={!deleting}
+                  style={{
+                    marginTop: 16,
+                    borderWidth: 1,
+                    borderColor: colors.borderLight,
+                    backgroundColor: colors.bg,
+                    color: colors.text,
+                    paddingHorizontal: 14,
+                    paddingVertical: 12,
+                  }}
+                />
+              </>
+            )}
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+              <View style={{ flex: 1 }}>
+                <Button
+                  label="Cancelar"
+                  variant="secondary"
+                  disabled={deleting}
+                  onPress={() => setDeleteOpen(false)}
+                />
+              </View>
+              {isAuthenticated ? (
+                <View style={{ flex: 1 }}>
+                  <Button
+                    label="Excluir"
+                    variant="destructive"
+                    loading={deleting}
+                    disabled={confirmText.trim().toUpperCase() !== 'EXCLUIR'}
+                    onPress={() => void handleDelete()}
+                  />
+                </View>
+              ) : null}
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScreenLayout>
   );
 }
@@ -200,11 +251,13 @@ export function LegalScreen({
 function HubRow({
   icon,
   title,
+  subtitle,
   onPress,
   danger,
 }: {
   icon: React.ReactNode;
   title: string;
+  subtitle?: string;
   onPress: () => void;
   danger?: boolean;
 }) {
@@ -221,9 +274,16 @@ function HubRow({
       }}
     >
       {icon}
-      <Text style={[typography.body, { color: danger ? colors.danger : colors.text, flex: 1 }]}>
-        {title}
-      </Text>
+      <View style={{ flex: 1 }}>
+        <Text style={[typography.body, { color: danger ? colors.danger : colors.text }]}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={[typography.caption, { color: colors.textMuted, marginTop: 2 }]}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
       <ChevronRight size={16} color={colors.textMuted} />
     </TouchableOpacity>
   );

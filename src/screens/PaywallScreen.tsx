@@ -11,6 +11,7 @@ import {
 import { Check, Crown, RefreshCw, ShieldCheck, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSubscription } from '../hooks/useSubscription';
+import { openLegalDocument } from '../lib/openLegalDocument';
 
 const FEATURES = [
   'Cadastre e edite sua coleção',
@@ -77,7 +78,7 @@ export function PaywallScreen({
   };
 
   const openLegal = (topic: 'terms' | 'privacy') => {
-    navigation.navigate('Legal', { topic });
+    void openLegalDocument(topic, navigation);
   };
 
   const manageSubscription = async () => {
@@ -112,7 +113,7 @@ export function PaywallScreen({
             <Crown size={30} color="#A88B4A" />
           </View>
           <Text className="font-display-bold text-primary text-3xl text-center">
-            Cronógrafo Premium
+            Watch Master Premium
           </Text>
           <Text className="text-secondary text-center mt-3 leading-5">
             {feature

@@ -1,44 +1,71 @@
 # Build APK release local (Windows)
-# Requer: JDK 17, Android SDK em %LOCALAPPDATA%\Android\Sdk
+# NAO roda expo prebuild — preserva android/, keystore e local.properties.
 
 $ErrorActionPreference = "Stop"
 
-$root = Split-Path -Parent $PSScriptRoot
+$root = (Resolve-Path (Split-Path -Parent $PSScriptRoot)).Path.TrimEnd('\')
 $androidDir = Join-Path $root "android"
 $localProps = Join-Path $androidDir "local.properties"
-$sdkPath = "C:\Users\TIAGO\AppData\Local\Android\Sdk"
+
+# O usuario "TIAGO & JAQUE" quebra o cmd do CMake/Ninja (o & vira operador).
+$safeTemp = "C:\Temp"
+New-Item -ItemType Directory -Force -Path $safeTemp | Out-Null
+$env:TEMP = $safeTemp
+$env:TMP = $safeTemp
+$env:TMPDIR = $safeTemp
+
+$sdkCandidates = @(
+  "C:\android\sdk",
+  "C:\Users\TIAGO\AppData\Local\Android\Sdk",
+  (Join-Path $env:LOCALAPPDATA "Android\Sdk")
+)
+$sdkPath = $sdkCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $sdkPath) {
+  throw "Android SDK nao encontrado. Ajuste sdk.dir em android/local.properties."
+}
 
 $env:ANDROID_HOME = $sdkPath
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
+$env:ANDROID_SDK_ROOT = $sdkPath
+$env:GRADLE_USER_HOME = Join-Path $safeTemp "gradle-home"
+New-Item -ItemType Directory -Force -Path $env:GRADLE_USER_HOME | Out-Null
+$env:CMAKE_BUILD_PARALLEL_LEVEL = "1"
+if (Test-Path "C:\Program Files\Java\jdk-17") {
+  $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
+}
 $env:NODE_ENV = "production"
 
 if (-not (Test-Path $androidDir)) {
-  Write-Host "Pasta android/ nao encontrada. Rodando prebuild..."
-  Push-Location $root
-  npx expo prebuild --platform android
-  Pop-Location
+  throw "Pasta android/ nao encontrada. Nao vou rodar prebuild para nao perder chaves. Restaure a pasta android/ e tente de novo."
 }
 
-if (-not (Test-Path $localProps)) {
-  @"
-sdk.dir=C:\\Users\\TIAGO\\AppData\\Local\\Android\\Sdk
+# Atualiza so o sdk.dir. Nao mexe em keystore nem no resto de android/.
+@"
+sdk.dir=$($sdkPath.Replace('\', '\\'))
 "@ | Set-Content -Path $localProps -Encoding ASCII
-  Write-Host "Criado android/local.properties"
+Write-Host "android/local.properties -> $sdkPath"
+
+if ($env:WATCHMASTER_CLEAN_NATIVE -eq '1') {
+  Write-Host "Limpando .cxx (cache nativo, sem mexer em keystore)..."
+  & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "clean-android-cxx.ps1")
+} else {
+  Write-Host "Mantendo cache nativo .cxx (defina WATCHMASTER_CLEAN_NATIVE=1 para limpar)."
 }
 
 Push-Location $androidDir
+try {
+  if (Test-Path ".\gradlew.bat") {
+    & .\gradlew.bat --stop 2>$null
+  }
+  # arm64 evita 4 ABIs em paralelo, que deixa o Ninja em loop no Windows.
+  & .\gradlew.bat assembleRelease "-PreactNativeArchitectures=arm64-v8a" --no-daemon
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# Apenas arm64 = build mais rapido e menor uso de disco
-.\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
-
-if ($LASTEXITCODE -eq 0) {
-  $apk = Get-ChildItem -Path "app\build\outputs\apk\release" -Filter "*.apk" -Recurse | Select-Object -First 1
+  $apk = Get-ChildItem -Path "app\build\outputs\apk\release" -Filter "*.apk" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($apk) {
     Write-Host ""
     Write-Host "APK gerado:" -ForegroundColor Green
     Write-Host $apk.FullName
   }
+} finally {
+  Pop-Location
 }
-
-Pop-Location
-exit $LASTEXITCODE

@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Linking from 'expo-linking';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './src/lib/queryClient';
 import { AuthProvider } from './src/contexts/AuthContext';
 import { WishlistProvider } from './src/contexts/WishlistContext';
 import { ChatUnreadProvider } from './src/contexts/ChatUnreadContext';
@@ -16,8 +17,6 @@ import { PushNotificationsBootstrap } from './src/components/PushNotificationsBo
 import { SubscriptionProvider } from './src/contexts/SubscriptionContext';
 import { Loader } from './src/components/ui/Loader';
 import { colors } from './src/theme';
-
-const queryClient = new QueryClient();
 
 const linking = {
   prefixes: [Linking.createURL('/'), 'app-relogio://'],

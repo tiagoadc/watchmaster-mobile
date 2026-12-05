@@ -4,53 +4,39 @@ import {
   Platform,
   ScrollView,
   StatusBar,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { brand, colors } from '../../theme';
-import { typography } from '../../lib/typography';
+import { colors } from '../../theme';
 import { BrandMark } from '../brand/BrandMark';
 
-export function AuthScaffold({ children }: { children: React.ReactNode }) {
+type AuthScaffoldProps = {
+  children: React.ReactNode;
+  variant?: 'default' | 'boutique';
+};
+
+export function AuthScaffold({ children, variant = 'default' }: AuthScaffoldProps) {
   const insets = useSafeAreaInsets();
+  const boutique = variant === 'boutique';
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivoryLight }}>
+    <View style={{ flex: 1, backgroundColor: boutique ? colors.primary : colors.ivoryLight }}>
       <StatusBar barStyle="light-content" />
-      <View
-        style={{
-          backgroundColor: colors.primary,
-          paddingTop: insets.top + 18,
-          paddingBottom: 28,
-          paddingHorizontal: 24,
-          alignItems: 'center',
-        }}
-      >
-        <BrandMark variant="dark" size={52} />
+      {boutique ? (
+        <View style={{ height: insets.top, backgroundColor: colors.primary }} />
+      ) : (
         <View
           style={{
-            width: 48,
-            height: 1,
-            backgroundColor: colors.gold,
-            marginTop: 18,
-            opacity: 0.7,
+            backgroundColor: colors.primary,
+            paddingTop: insets.top + 10,
+            paddingBottom: 16,
+            paddingHorizontal: 24,
+            alignItems: 'center',
           }}
-        />
-        <Text
-          style={[
-            typography.caption,
-            {
-              color: colors.ivory,
-              letterSpacing: 3.2,
-              textAlign: 'center',
-              marginTop: 14,
-            },
-          ]}
         >
-          {brand.motto}
-        </Text>
-      </View>
+          <BrandMark variant="dark" size={44} />
+        </View>
+      )}
 
       <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
         <KeyboardAvoidingView

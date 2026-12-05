@@ -6,9 +6,17 @@ import React, {
   useState,
   type ReactNode,
 } from 'react';
+import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
+import Purchases from 'react-native-purchases';
 import { supabase } from '../integrations/supabase/client';
+import {
+  isMissingDeleteAccountFunction,
+  MISSING_DELETE_FUNCTION_MESSAGE,
+} from '../lib/legalContent';
+import { queryClient } from '../lib/queryClient';
 import {
   createSessionFromAuthUrl,
   isAuthCallbackUrl,
@@ -248,16 +256,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const deleteAccount = async () => {
     const { error } = await supabase.rpc('delete_own_account' as never);
     if (error) {
-      const { error: fnError } = await supabase.functions.invoke('delete-account', {
-        method: 'POST',
-      });
-      if (fnError) throw fnError;
+      if (isMissingDeleteAccountFunction(error)) {
+        throw new Error(MISSING_DELETE_FUNCTION_MESSAGE);
+      }
+      throw error;
     }
+
+    if (Platform.OS !== 'web') {
+      try {
+        await Purchases.logOut();
+      } catch (logoutError) {
+        console.warn('[subscriptions] logout after account deletion:', logoutError);
+      }
+    }
+
     try {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: 'local' });
     } catch {
       // A sessão já deixa de valer depois da exclusão.
     }
+
+    try {
+      const keys = await AsyncStorage.getAllKeys();
+      const removable = keys.filter(
+        (key) =>
+          key === 'chronovault_wishlist' ||
+          key.startsWith('chronovault_wishlist_') ||
+          key === 'home_warranty_alert_dismissed' ||
+          key.startsWith('sb-'),
+      );
+      if (removable.length > 0) {
+        await AsyncStorage.multiRemove(removable);
+      }
+    } catch (storageError) {
+      console.warn('[auth] clear local storage after deletion:', storageError);
+    }
+
+    queryClient.clear();
     setNeedsPasswordUpdate(false);
     setSession(null);
     setUser(null);

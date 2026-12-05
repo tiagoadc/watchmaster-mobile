@@ -10,6 +10,7 @@ import { Button } from '../components/ui/Button';
 import { TextField } from '../components/ui/TextField';
 import { PasswordStrength, getPasswordScore } from '../components/ui/PasswordStrength';
 import { colors } from '../theme';
+import { openLegalDocument } from '../lib/openLegalDocument';
 
 const GENDER_OPTIONS: { value: 'male' | 'female' | 'other'; label: string }[] = [
   { value: 'male', label: 'Homem' },
@@ -232,14 +233,14 @@ export function RegisterScreen({ navigation }: { navigation: any }) {
           Li e aceito os{' '}
           <Text
             style={{ color: colors.primary }}
-            onPress={() => navigation.navigate('Legal', { topic: 'terms' })}
+            onPress={() => void openLegalDocument('terms', navigation)}
           >
             Termos de uso
           </Text>
           {' '}e a{' '}
           <Text
             style={{ color: colors.primary }}
-            onPress={() => navigation.navigate('Legal', { topic: 'privacy' })}
+            onPress={() => void openLegalDocument('privacy', navigation)}
           >
             Política de privacidade
           </Text>

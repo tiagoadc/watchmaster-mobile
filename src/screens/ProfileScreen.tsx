@@ -74,7 +74,8 @@ function StatButton({
 
 export function ProfileScreen({ navigation }: { navigation: any }) {
   const { user, profile, refreshProfile, logout } = useAuth();
-  const { isPremium, isTrial, expiresAt, requirePremium } = useSubscription();
+  const { hasPaidSubscription, premiumEnabled, isTrial, expiresAt, requirePremium } =
+    useSubscription();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const tabBarScrollProps = useTabBarOnScroll();
@@ -315,8 +316,9 @@ export function ProfileScreen({ navigation }: { navigation: any }) {
         <View style={styles.bioBlock}>
           <Text style={styles.displayName}>{displayName}</Text>
           <Text style={styles.bioLine}>
-            {isPremium ? (isTrial ? 'Premium · Teste' : 'Membro Premium') : 'Plano gratuito'}
-            {'  ·  '}
+            {premiumEnabled
+              ? `${hasPaidSubscription ? (isTrial ? 'Premium · Teste' : 'Membro Premium') : 'Plano gratuito'}  ·  `
+              : ''}
             {isPublic ? 'Perfil público' : 'Perfil privado'}
           </Text>
           {user?.email ? (
@@ -345,12 +347,14 @@ export function ProfileScreen({ navigation }: { navigation: any }) {
           >
             <Text style={styles.actionBtnText}>Coleção</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.actionIcon}
-            onPress={() => navigation.navigate('Paywall')}
-          >
-            <Crown size={16} color={colors.gold} strokeWidth={1.6} />
-          </TouchableOpacity>
+          {premiumEnabled ? (
+            <TouchableOpacity
+              style={styles.actionIcon}
+              onPress={() => navigation.navigate('Paywall')}
+            >
+              <Crown size={16} color={colors.gold} strokeWidth={1.6} />
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {isEditing ? (
@@ -489,24 +493,22 @@ export function ProfileScreen({ navigation }: { navigation: any }) {
         )}
 
         <View style={styles.footer}>
-          <TouchableOpacity style={styles.footerRow} onPress={() => navigation.navigate('Paywall')}>
-            <Crown size={16} color={colors.gold} strokeWidth={1.6} />
-            <Text style={styles.footerLabel}>
-              {isPremium ? 'Assinatura Premium' : 'Assinar Premium'}
-            </Text>
-            <Text style={styles.footerMeta} numberOfLines={1}>
-              {isPremium && expiresAt
-                ? `até ${new Date(expiresAt).toLocaleDateString('pt-BR')}`
-                : '7 dias grátis'}
-            </Text>
-          </TouchableOpacity>
+          {premiumEnabled ? (
+            <TouchableOpacity style={styles.footerRow} onPress={() => navigation.navigate('Paywall')}>
+              <Crown size={16} color={colors.gold} strokeWidth={1.6} />
+              <Text style={styles.footerLabel}>
+                {hasPaidSubscription ? 'Assinatura Premium' : 'Assinar Premium'}
+              </Text>
+              <Text style={styles.footerMeta} numberOfLines={1}>
+                {hasPaidSubscription && expiresAt
+                  ? `até ${new Date(expiresAt).toLocaleDateString('pt-BR')}`
+                  : '7 dias grátis'}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
           <TouchableOpacity style={styles.footerRow} onPress={() => navigation.navigate('Manuals')}>
             <FileText size={16} color={colors.primary} strokeWidth={1.6} />
             <Text style={styles.footerLabel}>Manuais digitais</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.footerRow} onPress={() => navigation.navigate('Legal')}>
-            <Shield size={16} color={colors.primary} strokeWidth={1.6} />
-            <Text style={styles.footerLabel}>Privacidade e dados</Text>
           </TouchableOpacity>
           <View style={styles.footerRow}>
             <Mail size={16} color={colors.textMuted} strokeWidth={1.6} />
@@ -515,6 +517,10 @@ export function ProfileScreen({ navigation }: { navigation: any }) {
               {user?.email ?? '—'}
             </Text>
           </View>
+          <TouchableOpacity style={styles.footerRow} onPress={() => navigation.navigate('Legal')}>
+            <Shield size={16} color={colors.primary} strokeWidth={1.6} />
+            <Text style={styles.footerLabel}>Privacidade</Text>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.footerRow} onPress={handleLogout} disabled={loggingOut}>
             {loggingOut ? (
               <ActivityIndicator size="small" color={colors.danger} />

@@ -126,7 +126,7 @@ export function FeedPostDetailScreen({
             <View className="ml-3 flex-1">
               <Text style={[typography.bodyMedium, { color: colors.text }]}>
                 {editorial
-                  ? 'Cronógrafo Editorial'
+                  ? 'Watch Master Editorial'
                   : post.author?.nickname || post.author?.username || 'Colecionador'}
               </Text>
               <Text style={[typography.caption, { color: colors.textMuted, marginTop: 2 }]}>
