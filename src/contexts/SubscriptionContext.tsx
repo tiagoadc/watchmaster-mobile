@@ -17,12 +17,18 @@ import Purchases, {
 } from 'react-native-purchases';
 import { useAuth } from './AuthContext';
 import { openPaywall } from '../lib/navigationRef';
+import { PREMIUM_ENABLED } from '../constants/features';
 
 const ENTITLEMENT_ID = 'premium';
 
 type SubscriptionContextValue = {
   isLoading: boolean;
+  /** Pode usar os recursos premium (sempre true enquanto PREMIUM_ENABLED = false). */
   isPremium: boolean;
+  /** true quando a assinatura existe no app (paywall, preço, renovação). */
+  premiumEnabled: boolean;
+  /** true só para quem tem uma assinatura paga ativa. */
+  hasPaidSubscription: boolean;
   isTrial: boolean;
   expiresAt: string | null;
   offering: PurchasesOffering | null;
@@ -77,7 +83,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
     async function configure() {
       const apiKey = getApiKey();
-      if (!user?.id || !apiKey || Platform.OS === 'web') {
+      if (!PREMIUM_ENABLED || !user?.id || !apiKey || Platform.OS === 'web') {
         if (active) {
           setCustomerInfo(null);
           setOffering(null);
@@ -164,8 +170,9 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const entitlement = getEntitlement(customerInfo);
-  const isPremium = !!entitlement;
-  const isTrial = entitlement?.periodType === 'TRIAL';
+  const hasPaidSubscription = PREMIUM_ENABLED && !!entitlement;
+  const isPremium = !PREMIUM_ENABLED || hasPaidSubscription;
+  const isTrial = hasPaidSubscription && entitlement?.periodType === 'TRIAL';
   const expiresAt = entitlement?.expirationDate ?? null;
 
   const requirePremium = useCallback(
@@ -181,6 +188,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     () => ({
       isLoading,
       isPremium,
+      premiumEnabled: PREMIUM_ENABLED,
+      hasPaidSubscription,
       isTrial,
       expiresAt,
       offering,
@@ -193,6 +202,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     [
       customerInfo,
       expiresAt,
+      hasPaidSubscription,
       isLoading,
       isPremium,
       isTrial,

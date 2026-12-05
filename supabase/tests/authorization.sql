@@ -4,6 +4,9 @@ select plan(10);
 
 select set_config('request.jwt.claim.role', 'service_role', true);
 
+-- Estes testes validam a cobrança ligada (lançamento grátis usa premium_enforced = false).
+update public.app_settings set value = 'true'::jsonb where key = 'premium_enforced';
+
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password,
   email_confirmed_at, created_at, updated_at
